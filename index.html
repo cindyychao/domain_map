@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bank domain map</title>
+<meta name="description" content="An interactive map of a bank's domains across four invented markets. Find gaps, duplicated systems and the reach of a change. All data is mock data.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#26102e;--panel:#361a40;--ink:#f7ebf7;--soft:#cdb4d1;--dark:#26102e;--yellow:#fff15c;--S:#dcb6dc;--V:#c2edf8;--B:#fbcfb3}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;padding:clamp(18px,2.4vw,36px) max(3vw,16px);overflow-x:clip}
+.in{max-width:1360px;margin:auto}
+h1{font-size:clamp(28px,3.4vw,42px);line-height:1.05;letter-spacing:-.025em}
+h2{font-size:22px;line-height:1.2;letter-spacing:-.01em}h3{font-size:15px;margin:18px 0 6px}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+button,input{font:inherit;color:inherit}
+.top{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:end;margin-bottom:22px}
+.top p{color:var(--soft);max-width:60ch;margin-top:8px}
+input{min-height:44px;width:min(260px,100%);padding:0 14px;border-radius:22px;border:1px solid #f7ebf755;background:none}
+input::placeholder{color:var(--soft)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;margin-bottom:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:0 15px;border:1px solid #f7ebf755;border-radius:22px;background:none;font-size:15px;font-weight:500;cursor:pointer}
+.seg button:hover{border-color:var(--ink)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--dark)}
+#say{font-size:19px;line-height:1.4;min-height:2.8em;margin-bottom:12px;max-width:100ch}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+.row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;margin-bottom:6px}.row>span{align-self:center;font-weight:600;font-size:15px}
+.cells{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.cell{display:flex;flex-direction:column;justify-content:space-between;gap:5px;min-height:70px;padding:9px 11px;border:1px solid transparent;border-radius:5px;text-align:start;color:var(--dark);font-size:15px;font-weight:600;line-height:1.15;cursor:pointer;transition:background-color .18s,color .18s}
+.cell small{font-size:13px;font-weight:400}
+.S{background:var(--S)}.V{background:var(--V)}.B{background:var(--B)}.P,.N{background:none;color:var(--ink);border:1px dashed #f7ebf799}
+.cell.off{background:none;color:#a98db0;border:1px solid #f7ebf722}.cell.on{background:var(--yellow);color:var(--dark);border-color:var(--yellow)}.cell:hover{border:1px solid var(--yellow)}
+aside{background:var(--panel);border-radius:8px;padding:20px}
+aside>p{margin-top:8px;color:var(--soft)}
+aside ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+aside li button{min-height:44px;padding:4px 12px;border-radius:4px;border:0;background:#f7ebf71f;font-size:15px;cursor:pointer}aside li button:hover{background:#f7ebf73d}
+.mk{display:grid;gap:4px}.mk div{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:5px 10px;border-radius:4px;color:var(--dark)}.mk .P,.mk .N{color:var(--ink)}
+footer{margin-top:28px;padding-top:16px;border-top:1px solid #f7ebf733;color:var(--soft);font-size:14px}
+@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr);margin-bottom:14px;gap:6px}.cells{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.seg button{padding:0 12px}input{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body><div class="in">
+<div class="top">
+  <div><h1>Bank domain map</h1><p>What a bank does, split into domains, and how each one is run in four markets. The bank, markets and statuses are all invented.</p></div>
+  <input type="search" id="q" placeholder="Find a domain" aria-label="Find a domain">
+</div>
+<div class="ctl"><div class="seg" id="ask" role="group" aria-label="Question to ask the map"></div><div class="seg" id="mk" role="group" aria-label="Market"></div></div>
+<p id="say" role="status"></p>
+<div class="main"><div id="grid"></div><aside id="info" aria-label="Selected domain"></aside></div>
+<footer>Mock data only. Part of <a href="https://cindyychao.github.io/">Cindy Chao's portfolio</a>. <a href="https://github.com/cindyychao/domain_map">Source code</a></footer>
+</div>
+<script src="data.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),ALL=BANDS.flatMap(b=>b.domains),by=n=>ALL.find(d=>d.name===n);
+const ASK=[['impact','What does a change touch?'],['gaps',"What's missing?"],['twice',"What's doubled up?"],['all','Show everything']];
+let ask='impact',m=0,pick='Screening',q='';
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const low=a=>list(a.map(n=>n==='Partner API'?'partner API':n.toLowerCase()));
+// Everything that relies on a domain, directly or through another domain.
+const touched=n=>{const seen=new Set([n]),todo=[n];while(todo.length){const x=todo.pop();for(const d of ALL)if(d.needs.includes(x)&&!seen.has(d.name)){seen.add(d.name);todo.push(d.name)}}seen.delete(n);return seen};
+const seg=(el,items,cur,set)=>{el.innerHTML=items.map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${k==cur}">${t}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b){set(b.dataset.k);draw();el.querySelector(`[data-k="${b.dataset.k}"]`).focus()}}};
+$('grid').innerHTML=BANDS.map(b=>`<div class="row"><span>${b.name}</span><div class="cells" style="--n:${b.domains.length}">${b.domains.map(d=>`<button type="button" class="cell" data-n="${d.name}">${d.name}<small></small></button>`).join('')}</div></div>`).join('');
+const choose=e=>{const c=e.target.closest('[data-n]');if(c){pick=c.dataset.n;ask='impact';q=$('q').value='';draw()}};
+$('grid').onclick=choose;$('info').onclick=choose;
+$('q').oninput=()=>{q=$('q').value.trim().toLowerCase();draw()};
+function draw(){
+  seg($('ask'),ASK,ask,k=>ask=k);seg($('mk'),MARKETS.map((x,i)=>[i,x]),m,k=>m=+k);
+  const hit=touched(pick),d=by(pick);
+  const lit=x=>q?(x.name+' '+x.what).toLowerCase().includes(q):ask==='all'||(ask==='gaps'?'PN'.includes(x.status[m]):ask==='twice'?x.twice.includes(m):hit.has(x.name)||x===d);
+  const on=ALL.filter(lit).map(x=>x.name),M=MARKETS[m];
+  for(const c of $('grid').querySelectorAll('.cell')){const x=by(c.dataset.n),sel=!q&&ask==='impact'&&x===d;
+    c.className='cell '+(lit(x)?x.status[m]:'off')+(sel?' on':'');c.setAttribute('aria-pressed',sel);
+    c.lastElementChild.textContent=!q&&ask==='twice'&&lit(x)?'Two systems':STATUS[x.status[m]]}
+  $('say').textContent=q?(on.length?`${on.length} ${on.length>1?'domains match':'domain matches'} your search.`:'No domain matches. Try a shorter word, such as "loan" or "pay".')
+    :ask==='impact'?(hit.size?`Change ${low([pick])} and ${hit.size} other ${hit.size>1?'domains feel':'domain feels'} it: ${low([...hit])}.`:`Nothing else relies on ${low([pick])}, so it can change on its own.`)
+    :ask==='gaps'?(on.length?`${M} has ${on.length} ${on.length>1?'domains':'domain'} with nothing live: ${low(on)}.`:`${M} has something live or being built in every domain.`)
+    :ask==='twice'?(on.length?`${M} runs two systems for ${low(on)}.`:`${M} has no duplicated systems.`)
+    :`${M} at a glance: ${Object.entries(STATUS).map(([k,t])=>[ALL.filter(x=>x.status[m]===k).length,t]).filter(x=>x[0]).map(([n,t])=>n+' '+t.toLowerCase()).join(', ')}.`;
+  const links=a=>a.length?`<ul>${a.map(n=>`<li><button type="button" data-n="${n}">${n}</button></li>`).join('')}</ul>`:'<p>None</p>';
+  $('info').innerHTML=`<h2>${d.name}</h2><p>${d.what}</p><h3>In each market</h3><div class="mk">${MARKETS.map((x,i)=>`<div class="${d.status[i]}"><b>${x}</b><span>${STATUS[d.status[i]]}${d.twice.includes(i)?', two systems':''}</span></div>`).join('')}</div>
+    <h3>Relies on</h3>${links(d.needs)}<h3>Used directly by</h3>${links(ALL.filter(x=>x.needs.includes(pick)).map(x=>x.name))}`;
+}
+draw();
+}
+</script>
+</body>
+</html>
