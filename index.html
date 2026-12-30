@@ -5,51 +5,65 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bank domain map</title>
 <meta name="description" content="An interactive map of a bank's domains across four invented markets. Find gaps, duplicated systems and the reach of a change. All data is mock data.">
+<meta name="theme-color" content="#34508c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f0a08a'/%3E%3Cpath d='M15.4 3h1.2l.6 5h2l1 4-1 0 1.200 4h-1l1.200 4h-1l2.400 9H10l2.400-9h-1l1.200-4h-1l1.200-4h-1l1-4h2z' fill='%2320274d'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Figtree:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#26102e;--panel:#361a40;--ink:#f7ebf7;--soft:#cdb4d1;--dark:#26102e;--yellow:#fff15c;--S:#dcb6dc;--V:#c2edf8;--B:#fbcfb3}
+:root{color-scheme:light;--ink:#20274d;--soft:#5a5f82;--coral:#e8836f;--line:#20274d2e;--S:#dfdaec;--V:#ffdcbf;--B:#f8c0b1;--serif:"Bodoni Moda",Didot,"Bodoni 72",Georgia,serif}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font:400 16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;padding:clamp(18px,2.4vw,36px) max(3vw,16px);overflow-x:clip}
-.in{max-width:1360px;margin:auto}
-h1{font-size:clamp(28px,3.4vw,42px);line-height:1.05;letter-spacing:-.025em}
-h2{font-size:22px;line-height:1.2;letter-spacing:-.01em}h3{font-size:15px;margin:18px 0 6px}
+body{background:#fff;color:var(--ink);font:400 16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.in{width:min(1360px,100% - max(32px,6vw));margin-inline:auto}
+h1,h2{font-family:var(--serif);font-weight:500;letter-spacing:-.02em;line-height:1.05}
+h1{font-size:clamp(38px,5vw,68px)}h2{font-size:28px}h3{font-size:15px;font-weight:600;margin:20px 0 7px}
 a{color:inherit;text-underline-offset:4px}
-:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 button,input{font:inherit;color:inherit}
-.top{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;align-items:end;margin-bottom:22px}
-.top p{color:var(--soft);max-width:60ch;margin-top:8px}
-input{min-height:44px;width:min(260px,100%);padding:0 14px;border-radius:22px;border:1px solid #f7ebf755;background:none}
-input::placeholder{color:var(--soft)}
-.ctl{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;margin-bottom:14px}
+
+/* Sky across the top, with the city fading in from the right */
+.sky{position:relative;overflow:hidden;color:#fff;background:linear-gradient(#34508c,#5f669d 45%,#7b6ea2 76%,#d98f90 100%)}
+.sky::before{content:"";position:absolute;inset:0;background:url(taipei.svg) 100% 100%/auto 410px no-repeat;--m:linear-gradient(90deg,#0000 max(440px,100% - 710px),#000 max(640px,100% - 420px));-webkit-mask:var(--m);mask:var(--m)}
+.sky .in{position:relative;padding-block:18px clamp(34px,4.5vw,60px)}
+.home{display:inline-block;padding:9px 0;font-weight:500;text-decoration:none}.home:hover{text-decoration:underline}
+.sky h1{margin-top:clamp(10px,2vw,26px)}.sky p{max-width:28em;margin-top:12px;font-size:17px;font-weight:500;text-wrap:balance}
+.sky :focus-visible{outline-color:#fff}
+
+.ctl,.ctl>div:last-child{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}.ctl>div:last-child{flex:1 1 auto}
+.ctl{margin:clamp(22px,2.6vw,36px) 0 clamp(18px,2vw,26px)}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
-.seg button{min-height:44px;padding:0 15px;border:1px solid #f7ebf755;border-radius:22px;background:none;font-size:15px;font-weight:500;cursor:pointer}
-.seg button:hover{border-color:var(--ink)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--dark)}
-#say{font-size:19px;line-height:1.4;min-height:2.8em;margin-bottom:12px;max-width:100ch}
-.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
-.row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;margin-bottom:6px}.row>span{align-self:center;font-weight:600;font-size:15px}
-.cells{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
-.cell{display:flex;flex-direction:column;justify-content:space-between;gap:5px;min-height:70px;padding:9px 11px;border:1px solid transparent;border-radius:5px;text-align:start;color:var(--dark);font-size:15px;font-weight:600;line-height:1.15;cursor:pointer;transition:background-color .18s,color .18s}
+input{min-height:44px;width:min(200px,100%);padding:0 16px;border-radius:22px;border:1px solid #20274d80;background:#fff;margin-left:auto}
+input::placeholder{color:var(--soft);opacity:1}
+.seg button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;background:#fff;font-size:15px;font-weight:500;cursor:pointer}
+.seg button:hover{border-color:var(--ink)}.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+#say{font-family:var(--serif);font-weight:500;font-size:clamp(20px,1.9vw,26px);line-height:1.35;letter-spacing:-.01em;min-height:2.7em;margin-bottom:18px;max-width:60em;text-wrap:pretty}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:26px;align-items:start}
+.row{display:grid;grid-template-columns:98px minmax(0,1fr);gap:8px;margin-bottom:7px}.row>span{align-self:center;font-weight:600;font-size:15px}
+.cells{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:7px}
+.cell{display:flex;flex-direction:column;justify-content:space-between;gap:5px;min-height:74px;padding:10px 12px;border:1px solid transparent;border-radius:6px;text-align:start;font-size:15px;font-weight:600;line-height:1.15;cursor:pointer;transition:background-color .18s,color .18s}
 .cell small{font-size:13px;font-weight:400}
-.S{background:var(--S)}.V{background:var(--V)}.B{background:var(--B)}.P,.N{background:none;color:var(--ink);border:1px dashed #f7ebf799}
-.cell.off{background:none;color:#a98db0;border:1px solid #f7ebf722}.cell.on{background:var(--yellow);color:var(--dark);border-color:var(--yellow)}.cell:hover{border:1px solid var(--yellow)}
-aside{background:var(--panel);border-radius:8px;padding:20px}
+.S{background:var(--S)}.V{background:var(--V)}.B{background:var(--B)}.P,.N{background:#fff;border:1px dashed #20274d99}
+.cell.off{background:#fff;color:#696d91;font-weight:500;border:1px solid #20274d1f}.cell.on{background:var(--ink);color:#fff;border-color:var(--ink)}.cell:hover{border:1px solid var(--ink)}
+aside{background:#fff4ea;border-radius:6px;padding:22px}
 aside>p{margin-top:8px;color:var(--soft)}
 aside ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px}
-aside li button{min-height:44px;padding:4px 12px;border-radius:4px;border:0;background:#f7ebf71f;font-size:15px;cursor:pointer}aside li button:hover{background:#f7ebf73d}
-.mk{display:grid;gap:4px}.mk div{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:5px 10px;border-radius:4px;color:var(--dark)}.mk .P,.mk .N{color:var(--ink)}
-footer{margin-top:28px;padding-top:16px;border-top:1px solid #f7ebf733;color:var(--soft);font-size:14px}
+aside li button{min-height:44px;padding:4px 13px;border-radius:6px;border:1px solid var(--line);background:#fff;font-size:15px;cursor:pointer}aside li button:hover{border-color:var(--ink)}
+.mk{display:grid;gap:4px}.mk div{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:6px 10px;border-radius:4px}.mk b{font-weight:600}.mk span{text-align:end}
+footer{margin:clamp(30px,4vw,56px) 0 28px;padding-top:16px;border-top:1px solid var(--line);color:var(--soft);font-size:15px}
+@media(max-width:1199px){.sky p{max-width:22em}}
 @media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr);margin-bottom:14px;gap:6px}.cells{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.seg button{padding:0 12px}input{width:100%}}
+@media(max-width:700px){.sky{background:linear-gradient(#34508c,#5f669d 40%,#776ca2 58%,#ee9c8b 84%,#ffd0a3)}.sky .in{padding-bottom:184px}.sky::before{top:auto;height:186px;background-size:auto 262px;background-position:76% 100%;--m:linear-gradient(#0000,#000 45%)}}
+@media(max-width:800px){.row{grid-template-columns:minmax(0,1fr);margin-bottom:16px;gap:6px}.cells{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.seg button{padding:0 13px}input{width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
-<body><div class="in">
-<div class="top">
-  <div><h1>Bank domain map</h1><p>What a bank does, split into domains, and how each one is run in four markets. The bank, markets and statuses are all invented.</p></div>
-  <input type="search" id="q" placeholder="Find a domain" aria-label="Find a domain">
-</div>
-<div class="ctl"><div class="seg" id="ask" role="group" aria-label="Question to ask the map"></div><div class="seg" id="mk" role="group" aria-label="Market"></div></div>
+<body>
+<header class="sky"><div class="in">
+  <a class="home" href="https://cindyychao.github.io/">Cindy Chao</a>
+  <h1>Bank domain map</h1>
+  <p>What a bank does, split into domains, and how each one is run in four markets. The bank, markets and statuses are all invented.</p>
+</div></header>
+<div class="in">
+<div class="ctl"><div class="seg" id="ask" role="group" aria-label="Question to ask the map"></div><div><div class="seg" id="mk" role="group" aria-label="Market"></div><input type="search" id="q" placeholder="Find a domain" aria-label="Find a domain"></div></div>
 <p id="say" role="status"></p>
 <div class="main"><div id="grid"></div><aside id="info" aria-label="Selected domain"></aside></div>
 <footer>Mock data only. Part of <a href="https://cindyychao.github.io/">Cindy Chao's portfolio</a>. <a href="https://github.com/cindyychao/domain_map">Source code</a></footer>
